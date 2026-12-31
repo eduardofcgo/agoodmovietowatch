@@ -1,7 +1,13 @@
 import sqlite3
-from datetime import datetime
 import json
+import logging
 import re
+
+from imdb import imdb_id
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
+)
 
 
 conn = sqlite3.connect("agoodmovietowatch.db")
@@ -12,16 +18,23 @@ cursor.execute(
     select title, imdb
     from movie
     where imdb is not null
-    order by creation_date desc
+    order by creation_date desc, id desc
     """
 )
 movies = cursor.fetchall()
 
 stevenlu_movies = []
+seen = set()
 
 
 for title, imdb_url in movies:
-    imdb_id = imdb_url.split("/")[-2]
+    id = imdb_id(imdb_url)
+
+    # The site sometimes publishes the same movie again
+    if id in seen:
+        continue
+
+    seen.add(id)
 
     title_without_year = re.match(r"^(.*?)\s*\(\d+\)$", title)
 
@@ -32,7 +45,7 @@ for title, imdb_url in movies:
 
     stevenlu_movie = {
         "title": title_without_year,
-        "imdb_id": imdb_id,
+        "imdb_id": id,
     }
 
     stevenlu_movies.append(stevenlu_movie)
@@ -49,3 +62,10 @@ with open("stevenlu-latest.json", "w") as stevenlu_latest:
     stevenlu_json = json.dumps(stevenlu_movies_latest, indent=4)
 
     stevenlu_latest.write(stevenlu_json)
+
+
+logging.info(
+    "%d movies in stevenlu.json, latest: %s",
+    len(stevenlu_movies),
+    ", ".join(movie["title"] for movie in stevenlu_movies[:5]),
+)

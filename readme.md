@@ -1,5 +1,18 @@
-Always updated with new submissions on [agoodmovietowatch](https://agoodmovietowatch.com/).
+Always updated with new submissions on [agoodmovietowatch](https://agoodmovietowatch.com/). Movies only, no series.
 
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu.json
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu-latest.json
  - https://eduardofcgo.github.io/agoodmovietowatch/agoodmovietowatch.sqlite
+
+## How it works
+
+`base.json` has every movie ever found, including the ones no longer on the site. It was put together from all the versions published to `gh-pages` since 2020.
+
+`run.sh` runs daily:
+
+ 1. `scripts/download.py` merges what is currently on the site into `base.json`. Movies are added or updated, never removed.
+ 2. `scripts/database.py` and `scripts/stevenlu.py` build the published files from `base.json`.
+
+The workflow then commits `base.json` if it changed.
+
+`history-unverified.json` is not used. It has the IMDb ids that were only published before 2023, when they were guessed by searching for the title, so many are wrong.

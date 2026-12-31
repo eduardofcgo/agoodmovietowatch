@@ -2,8 +2,9 @@
 
 set -e
 
-python download.py
-python database.py
-python stevenlu.py
-python taxonomy.py
-python publish.py
+cd "$(dirname "$0")"
+
+python3 scripts/download.py
+python3 scripts/database.py
+python3 scripts/stevenlu.py
+python3 scripts/publish.py
