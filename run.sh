@@ -8,4 +8,5 @@ python3 scripts/download.py
 python3 scripts/database.py
 python3 scripts/stevenlu.py
 python3 scripts/publish.py
+python3 scripts/stremio.py
 python3 scripts/readme.py

@@ -6,6 +6,10 @@ Last extract: 2026-12-31
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu-latest.json
  - https://eduardofcgo.github.io/agoodmovietowatch/agoodmovietowatch.sqlite
 
+Stremio addon, with catalogs by genre and by mood. Paste this in the addons search:
+
+ - https://eduardofcgo.github.io/agoodmovietowatch/manifest.json
+
 ## How it works
 
 `base.json` has every movie ever found, including the ones no longer on the site. It was put together from previous scrapes of this script, since 2020.
@@ -13,7 +17,7 @@ Last extract: 2026-12-31
 `run.sh` runs daily:
 
  1. `scripts/download.py` merges what is currently on the site into `base.json`. Movies are added or updated, never removed.
- 2. `scripts/database.py` and `scripts/stevenlu.py` build the published files from `base.json`.
+ 2. `scripts/database.py`, `scripts/stevenlu.py` and `scripts/stremio.py` build the published files from `base.json`.
 
 The workflow then commits `base.json` and the date of the extract.
 
