@@ -1,5 +1,7 @@
 Always updated with new submissions on [agoodmovietowatch](https://agoodmovietowatch.com/). Movies only, no series.
 
+Last extract: 2026-12-31
+
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu.json
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu-latest.json
  - https://eduardofcgo.github.io/agoodmovietowatch/agoodmovietowatch.sqlite
@@ -13,6 +15,6 @@ Always updated with new submissions on [agoodmovietowatch](https://agoodmovietow
  1. `scripts/download.py` merges what is currently on the site into `base.json`. Movies are added or updated, never removed.
  2. `scripts/database.py` and `scripts/stevenlu.py` build the published files from `base.json`.
 
-The workflow then commits `base.json` if it changed.
+The workflow then commits `base.json` and the date of the extract.
 
 `history-unverified.json` is not used. It has the IMDb ids that were only published before 2023, when they were guessed by searching for the title, so many are wrong.

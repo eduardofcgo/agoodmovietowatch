@@ -32,12 +32,12 @@ jobs:
       run: ./run.sh
 
     # Pushes made with the workflow token do not trigger the workflow again
-    - name: Save new movies
+    - name: Save extract
       run: |
-        if ! git diff --quiet base.json; then
+        if ! git diff --quiet base.json readme.md; then
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "update base.json" base.json
+          git commit -m "extract $(date -u +%F)" base.json readme.md
           git push
         fi
 
