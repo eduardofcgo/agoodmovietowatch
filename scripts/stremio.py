@@ -1,4 +1,4 @@
-"""Build a Stremio addon from base.json, as static files.
+"""Build a Stremio addon from the database, as static files.
 
 Stremio puts the filter and the page in the path, ex:
 catalog/movie/latest/skip=100&genre=Drama.json, so there is one file for each.
@@ -9,8 +9,9 @@ import logging
 import os
 import re
 import shutil
+import sqlite3
+from collections import defaultdict
 
-import base
 from imdb import imdb_id
 
 logging.basicConfig(
@@ -36,8 +37,23 @@ def write(path, content):
         json.dump(content, file, ensure_ascii=False, separators=(",", ":"))
 
 
-def names(movie, field, records):
-    return [records[id]["name"] for id in movie[field] or [] if id in records]
+def names_by_movie(table):
+    """The names of the genres or moods of each movie, in the order of the site."""
+    names = defaultdict(list)
+
+    cursor.execute(
+        f"""
+        select movie_id, name
+        from movie_{table}
+        join {table} on {table}.id = {table}_id
+        order by movie_{table}.rowid
+        """
+    )
+
+    for movie_id, name in cursor.fetchall():
+        names[movie_id].append(name)
+
+    return names
 
 
 def meta(movie, id, genres):
@@ -55,7 +71,7 @@ def meta(movie, id, genres):
         "releaseInfo": year,
         "poster": POSTER.format(id),
         "description": "\n\n".join(filter(None, description)),
-        "genres": names(movie, "genres", genres),
+        "genres": genres,
     }
 
     return {key: value for key, value in preview.items() if value}
@@ -122,16 +138,26 @@ def write_catalog(id, name, movies, filter_by, on_home=False, has_all=False):
     }
 
 
-data = base.load()
+conn = sqlite3.connect("agoodmovietowatch.db")
+conn.row_factory = sqlite3.Row
+cursor = conn.cursor()
+
+genres = names_by_movie("genre")
+moods = names_by_movie("mood")
+
+cursor.execute(
+    """
+    select id, title, short_summary, staff_rating, is_very_best, imdb
+    from movie
+    where imdb is not null
+    order by creation_date desc, id desc
+    """
+)
 
 movies = []
 seen = set()
 
-for movie in sorted(
-    data["movies"].values(),
-    key=lambda movie: (movie["creation_date"], movie["id"]),
-    reverse=True,
-):
+for movie in cursor.fetchall():
     id = imdb_id(movie["imdb"])
 
     # The site sometimes publishes the same movie again
@@ -142,9 +168,9 @@ for movie in sorted(
 
     movies.append(
         {
-            "meta": meta(movie, id, data["genres"]),
-            "genres": names(movie, "genres", data["genres"]),
-            "moods": names(movie, "moods", data["moods"]),
+            "meta": meta(movie, id, genres[movie["id"]]),
+            "genres": genres[movie["id"]],
+            "moods": moods[movie["id"]],
             "is_very_best": movie["is_very_best"],
         }
     )

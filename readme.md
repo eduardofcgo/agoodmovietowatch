@@ -17,7 +17,8 @@ Stremio addon, with catalogs by genre and by mood. Paste this in the addons sear
 `run.sh` runs daily:
 
  1. `scripts/download.py` merges what is currently on the site into `base.json`. Movies are added or updated, never removed.
- 2. `scripts/database.py`, `scripts/stevenlu.py` and `scripts/stremio.py` build the published files from `base.json`.
+ 2. `scripts/database.py` rebuilds the database from `base.json`.
+ 3. `scripts/stevenlu.py` and `scripts/stremio.py` build the other published files from the database.
 
 The workflow then commits `base.json` and the date of the extract.
 
