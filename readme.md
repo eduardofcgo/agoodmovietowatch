@@ -1,3 +1,5 @@
+[![github pages](https://github.com/eduardofcgo/agoodmovietowatch/actions/workflows/gh-pages.yml/badge.svg?branch=master)](https://github.com/eduardofcgo/agoodmovietowatch/actions/workflows/gh-pages.yml)
+
 Always updated with new submissions on [agoodmovietowatch](https://agoodmovietowatch.com/). Movies only, no series.
 
 Last extract: 2026-12-31
