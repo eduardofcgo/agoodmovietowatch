@@ -6,7 +6,7 @@ Always updated with new submissions on [agoodmovietowatch](https://agoodmovietow
 
 ## How it works
 
-`base.json` has every movie ever found, including the ones no longer on the site. It was put together from all the versions published to `gh-pages` since 2020.
+`base.json` has every movie ever found, including the ones no longer on the site. It was put together from previous scrapes of this script, since 2020.
 
 `run.sh` runs daily:
 
