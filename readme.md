@@ -2,7 +2,7 @@
 
 Always updated with new submissions on [agoodmovietowatch](https://agoodmovietowatch.com/). Movies only, no series.
 
-Last extract: 2026-12-31
+Last extract: 2027-01-01
 
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu.json
  - https://eduardofcgo.github.io/agoodmovietowatch/stevenlu-latest.json
