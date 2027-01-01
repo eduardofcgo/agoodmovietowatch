@@ -1,4 +1,6 @@
 import logging
+import os
+import shutil
 import sqlite3
 
 import base
@@ -107,3 +109,6 @@ for table in ("movie", "mood", "genre", "movie_mood", "movie_genre"):
 
 conn.execute("vacuum")
 conn.close()
+
+os.makedirs("publish", exist_ok=True)
+shutil.copy("agoodmovietowatch.db", "publish/agoodmovietowatch.sqlite")

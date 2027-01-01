@@ -1,6 +1,7 @@
 import sqlite3
 import json
 import logging
+import os
 import re
 
 from imdb import imdb_id
@@ -51,13 +52,15 @@ for title, imdb_url in movies:
     stevenlu_movies.append(stevenlu_movie)
 
 
-with open("stevenlu.json", "w") as stevenlu:
+os.makedirs("publish", exist_ok=True)
+
+with open("publish/stevenlu.json", "w") as stevenlu:
     stevenlu_json = json.dumps(stevenlu_movies, indent=4)
 
     stevenlu.write(stevenlu_json)
 
 
-with open("stevenlu-latest.json", "w") as stevenlu_latest:
+with open("publish/stevenlu-latest.json", "w") as stevenlu_latest:
     stevenlu_movies_latest = stevenlu_movies[:50]
     stevenlu_json = json.dumps(stevenlu_movies_latest, indent=4)
 

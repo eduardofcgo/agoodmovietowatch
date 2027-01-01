@@ -14,7 +14,7 @@ Stremio addon, with catalogs by genre and by mood. Paste this in the addons sear
 
 ## How it works
 
-`base.json` has every movie ever found, including the ones no longer on the site. It was put together from previous scrapes of this script, since 2020.
+`base.json` has every movie ever found, including the ones no longer on the site. It was put together from previous runs of this script, since 2020.
 
 `run.sh` runs daily:
 
