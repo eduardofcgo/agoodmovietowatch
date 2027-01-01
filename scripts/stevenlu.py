@@ -1,55 +1,23 @@
-import sqlite3
 import json
-import logging
 import os
-import re
+import sqlite3
 
-from imdb import imdb_id
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
-)
-
+from log import log
 
 conn = sqlite3.connect("agoodmovietowatch.db")
 cursor = conn.cursor()
 
 cursor.execute(
     """
-    select title, imdb
-    from movie
-    where imdb is not null
+    select name, imdb_id
+    from unique_movie
     order by creation_date desc, id desc
     """
 )
-movies = cursor.fetchall()
 
-stevenlu_movies = []
-seen = set()
-
-
-for title, imdb_url in movies:
-    id = imdb_id(imdb_url)
-
-    # The site sometimes publishes the same movie again
-    if id in seen:
-        continue
-
-    seen.add(id)
-
-    title_without_year = re.match(r"^(.*?)\s*\(\d+\)$", title)
-
-    if title_without_year:
-        title_without_year = title_without_year.group(1)
-    else:
-        title_without_year = title
-
-    stevenlu_movie = {
-        "title": title_without_year,
-        "imdb_id": id,
-    }
-
-    stevenlu_movies.append(stevenlu_movie)
+stevenlu_movies = [
+    {"title": name, "imdb_id": imdb_id} for name, imdb_id in cursor.fetchall()
+]
 
 
 os.makedirs("publish", exist_ok=True)
@@ -67,7 +35,7 @@ with open("publish/stevenlu-latest.json", "w") as stevenlu_latest:
     stevenlu_latest.write(stevenlu_json)
 
 
-logging.info(
+log.info(
     "%d movies in stevenlu.json, latest: %s",
     len(stevenlu_movies),
     ", ".join(movie["title"] for movie in stevenlu_movies[:5]),

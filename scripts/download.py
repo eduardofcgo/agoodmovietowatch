@@ -6,7 +6,6 @@ down from the site are kept.
 
 import html
 import json
-import logging
 import re
 import sys
 import time
@@ -17,10 +16,7 @@ from urllib3.util.retry import Retry
 
 import base
 from imdb import imdb_url
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
-)
+from log import log
 
 SITE = "https://agoodmovietowatch.com"
 API = SITE + "/wp-json/wp/v2/"
@@ -33,7 +29,7 @@ SECONDS_BETWEEN_REQUESTS = 1
 class LoggedRetry(Retry):
     def increment(self, method=None, url=None, response=None, error=None, **kwargs):
         reason = f"status {response.status}" if response else error
-        logging.warning("%s on %s, %d retries left", reason, url, self.total)
+        log.warning("%s on %s, %d retries left", reason, url, self.total)
 
         return super().increment(method, url, response, error, **kwargs)
 
@@ -65,7 +61,7 @@ def list_all(resource, fields):
         response = get(API + resource, per_page=PER_PAGE, page=page, _fields=fields)
         items += response.json()
         total_pages = int(response.headers["X-WP-TotalPages"])
-        logging.info("Listed %s, page %d of %d", resource, page, total_pages)
+        log.info("Listed %s, page %d of %d", resource, page, total_pages)
         page += 1
 
     return items
@@ -162,7 +158,7 @@ posts = [post for post in posts if post["id"] in movies or post["slug"] not in s
 new_posts = [post for post in posts if post["id"] not in movies]
 
 for post in new_posts:
-    logging.info("New movie: %s", html.unescape(post["title"]["rendered"]))
+    log.info("New movie: %s", html.unescape(post["title"]["rendered"]))
 
 for post in posts:
     merge(movies.setdefault(post["id"], {"id": post["id"]}), parse_listing(post))
@@ -175,7 +171,7 @@ incomplete = [
     and movies[post["id"]].get("page_read") != post["modified_gmt"]
 ]
 
-logging.info(
+log.info(
     "%d movies on the site, %d new, reading %d pages",
     len(posts),
     len(new_posts),
@@ -189,17 +185,17 @@ for position, post in enumerate(incomplete, start=1):
     try:
         fields = parse_page(get(post["link"]).text)
     except (requests.RequestException, ValueError) as e:
-        logging.error("Unable to read %s: %s", post["link"], e)
+        log.error("Unable to read %s: %s", post["link"], e)
         failed_in_a_row += 1
 
         if failed_in_a_row == 5:
-            logging.error("Giving up, the missing pages will be read on the next run")
+            log.error("Giving up, the missing pages will be read on the next run")
             break
     else:
         merge(movies[post["id"]], {**fields, "page_read": post["modified_gmt"]})
         read += 1
         failed_in_a_row = 0
-        logging.info(
+        log.info(
             "Read page %d of %d: %s, %s",
             position,
             len(incomplete),
@@ -209,7 +205,7 @@ for position, post in enumerate(incomplete, start=1):
 
 base.save(known)
 
-logging.info(
+log.info(
     "Done: %d new movies, %d of %d pages read, %d movies in %s, %d without IMDb",
     len(new_posts),
     read,

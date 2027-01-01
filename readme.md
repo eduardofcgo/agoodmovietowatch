@@ -19,9 +19,7 @@ Stremio addon, with catalogs by genre and by mood. Paste this in the addons sear
 `run.sh` runs daily:
 
  1. `scripts/download.py` merges what is currently on the site into `base.json`. Movies are added or updated, never removed.
- 2. `scripts/database.py` rebuilds the database from `base.json`.
+ 2. `scripts/database.py` rebuilds the database from `base.json`. Its `unique_movie` view has the movies that are published, without repeats.
  3. `scripts/stevenlu.py` and `scripts/stremio.py` build the other published files from the database.
 
 The workflow then commits `base.json` and the date of the extract.
-
-`history-unverified.json` is not used. It has the IMDb ids that were only published before 2023, when they were guessed by searching for the title, so many are wrong.

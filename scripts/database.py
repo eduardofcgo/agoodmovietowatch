@@ -1,21 +1,19 @@
-import logging
 import os
+import re
 import shutil
 import sqlite3
 
 import base
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
-)
-
+from imdb import imdb_id
+from log import log
 
 conn = sqlite3.connect("agoodmovietowatch.db")
 cursor = conn.cursor()
 
-# Always rebuilt from base.json. The image table from images.py is left alone.
+# Always rebuilt from base.json
 cursor.executescript(
     """
+    drop view if exists unique_movie;
     drop table if exists movie;
     drop table if exists mood;
     drop table if exists genre;
@@ -27,6 +25,8 @@ cursor.executescript(
         slug text,
         type text,
         title text,
+        name text,
+        year integer,
         thumbnail text,
         detailed_image text,
         creation_date integer,
@@ -36,6 +36,7 @@ cursor.executescript(
         is_premium integer,
         wikilink text,
         imdb text,
+        imdb_id text,
         runtime text
     );
     create table mood(
@@ -56,6 +57,21 @@ cursor.executescript(
         movie_id integer,
         genre_id integer
     );
+
+    -- The movies that can be published: the ones with an IMDb id, and only the
+    -- latest when the site has published the same movie again
+    create view unique_movie as
+    select *
+    from (
+        select
+            *,
+            row_number() over (
+                partition by imdb_id order by creation_date desc, id desc
+            ) as position
+        from movie
+        where imdb_id is not null
+    )
+    where position = 1;
     """
 )
 
@@ -71,6 +87,8 @@ columns = [
     "id",
     "slug",
     "title",
+    "name",
+    "year",
     "thumbnail",
     "detailed_image",
     "creation_date",
@@ -80,10 +98,17 @@ columns = [
     "is_premium",
     "wikilink",
     "imdb",
+    "imdb_id",
     "runtime",
 ]
 
 for movie in known["movies"].values():
+    # The title on the site has the year, ex: Ever After (1998)
+    name, year = re.match(
+        r"^(.*?)(?:\s*\((\d{4})\))?$", movie["title"].strip()
+    ).groups()
+    movie = {**movie, "name": name, "year": year, "imdb_id": imdb_id(movie["imdb"])}
+
     cursor.execute(
         f"""
         insert into movie (type, {", ".join(columns)})
@@ -105,7 +130,7 @@ conn.commit()
 
 for table in ("movie", "mood", "genre", "movie_mood", "movie_genre"):
     count = cursor.execute(f"select count(*) from {table}").fetchone()[0]
-    logging.info("%s: %d rows", table, count)
+    log.info("%s: %d rows", table, count)
 
 conn.execute("vacuum")
 conn.close()

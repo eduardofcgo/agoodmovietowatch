@@ -5,18 +5,12 @@ catalog/movie/latest/skip=100&genre=Drama.json, so there is one file for each.
 """
 
 import json
-import logging
 import os
-import re
 import shutil
 import sqlite3
 from collections import defaultdict
 
-from imdb import imdb_id
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
-)
+from log import log
 
 PUBLISH = "publish"
 CATALOGS = f"{PUBLISH}/catalog"
@@ -56,20 +50,18 @@ def names_by_movie(table):
     return names
 
 
-def meta(movie, id, genres):
-    title, year = re.match(r"^(.*?)(?:\s*\((\d{4})\))?$", movie["title"].strip()).groups()
-
+def meta(movie, genres):
     description = [movie["short_summary"]]
 
     if movie["staff_rating"]:
         description.append(f"Staff rating: {movie['staff_rating'] / 10:g}/10")
 
     preview = {
-        "id": id,
+        "id": movie["imdb_id"],
         "type": "movie",
-        "name": title,
-        "releaseInfo": year,
-        "poster": POSTER.format(id),
+        "name": movie["name"],
+        "releaseInfo": movie["year"] and str(movie["year"]),
+        "poster": POSTER.format(movie["imdb_id"]),
         "description": "\n\n".join(filter(None, description)),
         "genres": genres,
     }
@@ -121,7 +113,7 @@ def write_catalog(id, name, movies, filter_by, on_home=False, has_all=False):
             option,
         )
 
-    logging.info("%s: %d movies, %d %s", id, len(movies), len(options), filter_by)
+    log.info("%s: %d movies, %d %s", id, len(movies), len(options), filter_by)
 
     return {
         "type": "movie",
@@ -147,33 +139,21 @@ moods = names_by_movie("mood")
 
 cursor.execute(
     """
-    select id, title, short_summary, staff_rating, is_very_best, imdb
-    from movie
-    where imdb is not null
+    select id, imdb_id, name, year, short_summary, staff_rating, is_very_best
+    from unique_movie
     order by creation_date desc, id desc
     """
 )
 
-movies = []
-seen = set()
-
-for movie in cursor.fetchall():
-    id = imdb_id(movie["imdb"])
-
-    # The site sometimes publishes the same movie again
-    if not id or id in seen:
-        continue
-
-    seen.add(id)
-
-    movies.append(
-        {
-            "meta": meta(movie, id, genres[movie["id"]]),
-            "genres": genres[movie["id"]],
-            "moods": moods[movie["id"]],
-            "is_very_best": movie["is_very_best"],
-        }
-    )
+movies = [
+    {
+        "meta": meta(movie, genres[movie["id"]]),
+        "genres": genres[movie["id"]],
+        "moods": moods[movie["id"]],
+        "is_very_best": movie["is_very_best"],
+    }
+    for movie in cursor.fetchall()
+]
 
 # Pages from a previous run
 shutil.rmtree(CATALOGS, ignore_errors=True)
@@ -204,6 +184,6 @@ manifest = {
 
 write(f"{PUBLISH}/manifest.json", manifest)
 
-logging.info(
+log.info(
     "%d files in %s", sum(len(files) for _, _, files in os.walk(CATALOGS)), CATALOGS
 )

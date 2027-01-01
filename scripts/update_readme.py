@@ -1,10 +1,7 @@
-import logging
 import re
 from datetime import datetime, timezone
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(filename)s: %(message)s"
-)
+from log import log
 
 today = datetime.now(timezone.utc).date().isoformat()
 
@@ -19,4 +16,4 @@ if not replaced:
 with open("readme.md", "w", encoding="utf-8") as readme_file:
     readme_file.write(readme)
 
-logging.info("Last extract: %s", today)
+log.info("Last extract: %s", today)
